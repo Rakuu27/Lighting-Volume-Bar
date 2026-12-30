@@ -30,6 +30,8 @@ enum class IconSet(val displayName: String) {
     ANDROID_14("Android 14"),
     ANDROID_15("Android 15"),
     ANDROID_16("Android 16"),
+    /** Custom electric-blue lightning volume treatment. */
+    VOLT("VOLT"),
     ;
 
     /**
@@ -93,6 +95,8 @@ enum class SliderRender {
      * to contain it) and a small trailing dot — the Android 15 "Sound & vibration" sheet rows.
      */
     PILL_LABEL,
+    /** A transparent vertical electrical trace whose lit length follows the volume level. */
+    LIGHTNING,
 }
 
 /**
@@ -334,3 +338,28 @@ fun styleFor(skin: OverlaySkin, dark: Boolean = false): OverlayStyle = when (ski
  * device's own OS version.
  */
 fun defaultSkin(): OverlaySkin = OverlaySkin.ANDROID_13_14
+
+
+/** A VOLT-specific variation over the newest panel geometry, without changing the stock skins. */
+fun styleFor(version: OverlayVersion, dark: Boolean = false): OverlayStyle {
+    val base = styleFor(version.skin, dark)
+    if (version != OverlayVersion.VOLT) return base
+    return base.copy(
+        placement = Placement.RIGHT_EDGE,
+        orientation = SliderOrientation.VERTICAL,
+        render = SliderRender.LIGHTNING,
+        stretch = false,
+        pillLengthDp = 292,
+        pillThicknessDp = 58,
+        trackColor = Color.TRANSPARENT,
+        fillColor = Color.parseColor("#FF08BFFF"),
+        thumbColor = Color.parseColor("#FF08BFFF"),
+        containerColor = Color.TRANSPARENT,
+        iconTint = Color.TRANSPARENT,
+        accentColor = Color.parseColor("#FF08BFFF"),
+        secondaryContainerColor = Color.TRANSPARENT,
+        textColor = Color.WHITE,
+        inactiveColor = Color.parseColor("#553080FF"),
+        pressedHaloColor = Color.TRANSPARENT,
+    )
+}
