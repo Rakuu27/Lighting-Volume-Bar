@@ -18,6 +18,7 @@ enum class OverlayVersion(
     val legacyVersion: LegacyVersion? = null,
     val sevenEightVersion: SevenEightVersion? = null,
 ) {
+    VOLT("VOLT", OverlaySkin.ANDROID_13_14, iconSet = IconSet.VOLT),
     ANDROID_16("Android 16", OverlaySkin.ANDROID_13_14, iconSet = IconSet.ANDROID_16),
     ANDROID_15("Android 15", OverlaySkin.ANDROID_13_14, iconSet = IconSet.ANDROID_15),
     ANDROID_14("Android 14", OverlaySkin.ANDROID_13_14, iconSet = IconSet.ANDROID_14),
@@ -68,6 +69,7 @@ enum class OverlayVersion(
                 IconSet.ANDROID_14 -> ANDROID_14
                 IconSet.ANDROID_15 -> ANDROID_15
                 IconSet.ANDROID_16 -> ANDROID_16
+                IconSet.VOLT -> VOLT
             }
             OverlaySkin.ANDROID_9_11 -> when (prefs.getLegacyVersion()) {
                 LegacyVersion.ANDROID_9 -> ANDROID_9
