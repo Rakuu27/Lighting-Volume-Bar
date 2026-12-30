@@ -218,7 +218,7 @@ class OverlayController(
      *  expanded sheet swaps in its own dark reference palette first (see [withAndroid15SheetDark]) so
      *  its untouched dark defaults match the media-output picker; user overrides still layer on top. */
     private fun buildStyle(): OverlayStyle {
-        val base = styleFor(curSkin(), isDark())
+        val base = styleFor(currentVersion(), isDark())
         val themed = when {
             expanded && isAndroid15Sheet() -> {
                 val sheet = if (isDark()) base.withAndroid15SheetDark() else base.withAndroid15SheetLight()
@@ -235,7 +235,7 @@ class OverlayController(
     /** The actual panel, hosted inside [root]; this is what gets populated and slide-animated. */
     private var panel: ViewGroup? = null
     // A placeholder; every render()/show() rebuilds it from the current skin + customization.
-    private var style: OverlayStyle = styleFor(curSkin(), isDark())
+    private var style: OverlayStyle = styleFor(currentVersion(), isDark())
     private var expanded = false
 
     /** Android 16 only: whether the call sheet's fold-out (every stream but the call) is showing.
@@ -2996,7 +2996,7 @@ class OverlayController(
         // read the member [style]) pick them up too, then restore it.
         val pickerColors = pickerOverrides()
         val savedStyle = style
-        style = styleFor(curSkin(), isDark()).applyColors(pickerColors)
+        style = styleFor(currentVersion(), isDark()).applyColors(pickerColors)
         // The picker's DONE pill has its own fill/text in both themes (a light-blue pill with dark-navy
         // label in dark; a deep-blue pill with near-white label in light) rather than the sheet's
         // secondary surface / body text. Seed those onto the working style so filledPillButton picks
