@@ -3319,7 +3319,31 @@ class OverlayController(
      * other modes inline (Vibrate / Silent / Notification) — the reveal is animated by a
      * [LayoutTransition], which also grows the WRAP_CONTENT window smoothly.
      */
+    /** Minimal VOLT surface: one transparent, touchable lightning slider and no stock card chrome. */
+    private fun populateVoltCollapsed(container: LinearLayout) {
+        loadJob?.cancel()
+        container.removeAllViews()
+        val stream = keyStream()
+        val slider = makeSlider(
+            icon = null, glyph = null, label = null, chevron = ChevronDir.NONE, onChevron = {},
+            orientation = SliderOrientation.VERTICAL, fill = true, reserveTrailing = false,
+        ) { level ->
+            setStream(stream, level)
+        }.apply {
+            level = streamLevel(stream)
+        }
+        mediaSlider = slider
+        container.addView(
+            slider,
+            LinearLayout.LayoutParams(dp(style.pillThicknessDp), dp(style.pillLengthDp)),
+        )
+    }
+
     private fun populateMaterialYouCollapsed(container: LinearLayout) {
+        if (currentVersion() == OverlayVersion.VOLT) {
+            populateVoltCollapsed(container)
+            return
+        }
         loadJob?.cancel()
         container.removeAllViews()
         val corner = dp(style.containerCornerDp).toFloat()
