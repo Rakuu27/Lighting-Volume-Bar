@@ -36,7 +36,7 @@ enum class OverlayVersion(
      * has two UI components — the edge-docked main panel and the expanded sheet — that are customised
      * independently; Android 7–8 has a single top sheet, so only [PanelComponent.MAIN] applies.
      */
-    val hasExpanded: Boolean get() = skin != OverlaySkin.ANDROID_7_8
+    val hasExpanded: Boolean get() = skin != OverlaySkin.ANDROID_7_8 && this != VOLT
 
     /**
      * Whether this version has the Android 15 media-output picker ("This phone") as a third editable
