@@ -799,6 +799,8 @@ class OverlayController(
     /** (Re)create the window if its signature changed, then (re)populate its content. */
     @SuppressLint("ClickableViewAccessibility")
     private fun render(forceEntrance: Boolean = false) {
+        // VOLT is a single edge-mounted lightning control, never an expanded Sound sheet.
+        if (currentVersion() == OverlayVersion.VOLT) expanded = false
         // The active component (collapsed vs expanded) can change between renders, and each carries its
         // own colour overrides, so rebuild the style every pass.
         style = buildStyle()
@@ -1573,6 +1575,7 @@ class OverlayController(
         // and the collapsed panels (which show none) then correctly leave it stopped.
         stopAppSync()
         when {
+            currentVersion() == OverlayVersion.VOLT -> populateVoltCollapsed(container as LinearLayout)
             isRichPanel() && expanded && isAndroid15Sheet() -> populateAndroid15Sheet(container as LinearLayout)
             isRichPanel() && expanded -> populate911Expanded(container as LinearLayout)
             isRichPanel() -> populate911Collapsed(container as LinearLayout)
