@@ -121,6 +121,7 @@ class VolumeSlider(
     private val lineThumb = render == SliderRender.LINE_THUMB
     private val capsule = render == SliderRender.CAPSULE
     private val pillLabel = render == SliderRender.PILL_LABEL
+    private val lightning = render == SliderRender.LIGHTNING
 
     /** 0 = idle (fully rounded fill) … 1 = dragging (fill's leading edge squared off). Animated. */
     private var dragProgress = 0f
@@ -336,12 +337,86 @@ class VolumeSlider(
 
     override fun onDraw(canvas: Canvas) {
         when {
+            lightning && vertical -> drawLightning(canvas)
+            lightning -> drawFillPill(canvas)
             capsule -> drawCapsule(canvas)
             pillLabel -> drawPillLabel(canvas)
             lineThumb && vertical -> drawLineThumbVertical(canvas)
             lineThumb -> drawLineThumbHorizontal(canvas)
             else -> drawFillPill(canvas)
         }
+    }
+
+
+    // ── VOLT: transparent electric trace, filled upward from the bottom ────────────────────────────
+
+    private fun drawLightning(canvas: Canvas) {
+        if (width <= 0 || height <= 0) return
+        val sx = width.toFloat() / 100f
+        val sy = height.toFloat() / 300f
+        val bolt = Path().apply {
+            moveTo(56f, 0f)
+            cubicTo(58f, 28f, 48f, 43f, 42f, 66f)
+            lineTo(30f, 91f)
+            lineTo(42f, 102f)
+            lineTo(55f, 129f)
+            lineTo(67f, 151f)
+            lineTo(74f, 177f)
+            lineTo(63f, 205f)
+            lineTo(49f, 224f)
+            lineTo(35f, 235f)
+            lineTo(57f, 246f)
+            lineTo(72f, 260f)
+            lineTo(61f, 279f)
+            lineTo(54f, 300f)
+        }
+        val branchA = Path().apply {
+            moveTo(48f, 43f); lineTo(59f, 26f); lineTo(54f, 57f); lineTo(60f, 71f)
+        }
+        val branchB = Path().apply {
+            moveTo(42f, 102f); lineTo(27f, 96f); lineTo(38f, 116f); lineTo(45f, 128f)
+        }
+        val branchC = Path().apply {
+            moveTo(63f, 205f); lineTo(76f, 197f); lineTo(70f, 219f); lineTo(78f, 230f)
+        }
+        val cyan = fillOverride ?: style.fillColor
+        val basePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x553080FF
+            style = Paint.Style.STROKE
+            strokeWidth = dp(2.2f)
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = cyan
+            style = Paint.Style.STROKE
+            strokeWidth = dp(5.2f)
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            setShadowLayer(dp(9f), 0f, 0f, cyan)
+        }
+        val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF8CEBFF.toInt()
+            style = Paint.Style.STROKE
+            strokeWidth = dp(1.65f)
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        canvas.save()
+        canvas.scale(sx, sy)
+        canvas.drawPath(bolt, basePaint)
+        canvas.drawPath(branchA, basePaint)
+        canvas.drawPath(branchB, basePaint)
+        canvas.drawPath(branchC, basePaint)
+        canvas.save()
+        canvas.clipRect(0f, 300f * (1f - level), 100f, 300f)
+        canvas.drawPath(bolt, glowPaint)
+        canvas.drawPath(branchA, glowPaint)
+        canvas.drawPath(branchB, glowPaint)
+        canvas.drawPath(branchC, glowPaint)
+        canvas.drawPath(bolt, corePaint)
+        canvas.restore()
+        canvas.restore()
     }
 
     // ── PILL_LABEL (Android 15 sheet row): filled pill, icon + adaptive label, trailing dot ─────────
