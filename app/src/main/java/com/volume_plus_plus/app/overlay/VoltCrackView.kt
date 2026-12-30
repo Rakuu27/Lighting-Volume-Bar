@@ -143,7 +143,7 @@ internal class VoltCrackView(context: Context) : View(context) {
         val rotation = -0.19f
         repeat(rayCount) { index ->
             val angle = rotation + (2.0 * PI * index / rayCount).toFloat() +
-                random.nextFloat(-0.075f, 0.075f)
+                (random.nextFloat() * 0.15f - 0.075f)
             val dx = cos(angle)
             val dy = sin(angle)
             val edge = edgeDistance(centre.x, centre.y, dx, dy, w, h)
@@ -158,8 +158,8 @@ internal class VoltCrackView(context: Context) : View(context) {
             anchors.forEachIndexed { branchIndex, anchor ->
                 val point = main[(main.lastIndex * anchor).roundToInt()]
                 val side = if ((index + branchIndex) % 2 == 0) 1f else -1f
-                val branchAngle = angle + side * random.nextFloat(0.48f, 1.05f)
-                val wantedLength = diagonal * random.nextFloat(0.105f, 0.19f)
+                val branchAngle = angle + side * (0.48f + random.nextFloat() * 0.57f)
+                val wantedLength = diagonal * (0.105f + random.nextFloat() * 0.085f)
                 val branchEdge = edgeDistance(point.x, point.y, cos(branchAngle), sin(branchAngle), w, h)
                 val branchLength = min(wantedLength, branchEdge * 0.92f)
                 if (branchLength > dp(24f)) {
@@ -194,7 +194,7 @@ internal class VoltCrackView(context: Context) : View(context) {
         return (0..steps).map { index ->
             val t = index / steps.toFloat()
             val sideways = if (index == 0 || index == steps) 0f
-                else random.nextFloat(-jitter, jitter)
+                else (random.nextFloat() * (2f * jitter) - jitter)
             PointF(
                 (start.x + directionX * length * t + normalX * sideways).coerceIn(0f, width),
                 (start.y + directionY * length * t + normalY * sideways).coerceIn(0f, height),
