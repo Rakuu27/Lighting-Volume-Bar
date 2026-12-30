@@ -440,6 +440,12 @@ class OverlayController(
         val changed = if (direction >= 0) before < max else before > min
         // No FLAG_SHOW_UI: we suppress the system panel and render our own instead.
         runCatching { audioManager.adjustStreamVolume(stream, dir, 0) }
+        // VOLT has no small slider: keep the full-screen fracture view in sync with the actual level.
+        if (!isEditor() && currentVersion() == OverlayVersion.VOLT) {
+            showOrRefreshPanel()
+            refreshBoost()
+            return changed
+        }
         val slider = mediaSlider
         if (root != null && !dismissing && slider != null) {
             // Already visible: reflect the new level on the existing slider and keep the panel alive,
@@ -482,6 +488,15 @@ class OverlayController(
      * slider's level — the boost sits *above* the stream, so the stream's own slider hasn't moved.
      */
     private fun showOrRefreshPanel() {
+        if (currentVersion() == OverlayVersion.VOLT && !isEditor()) {
+            if (root != null && !dismissing) {
+                (panel as? FrameLayout)?.let { populateVoltCrack(it) }
+                armAutoHide()
+            } else {
+                show()
+            }
+            return
+        }
         if (root != null && !dismissing && mediaSlider != null) {
             if (generic78OrderedRows.isNotEmpty()) selectGenericRow(mediaSlider)
             armAutoHide()
@@ -799,13 +814,13 @@ class OverlayController(
     /** (Re)create the window if its signature changed, then (re)populate its content. */
     @SuppressLint("ClickableViewAccessibility")
     private fun render(forceEntrance: Boolean = false) {
-        // VOLT is a single edge-mounted lightning control, never an expanded Sound sheet.
+        // VOLT has one full-screen fracture surface, never an expanded Sound sheet.
         if (currentVersion() == OverlayVersion.VOLT) expanded = false
         // The active component (collapsed vs expanded) can change between renders, and each carries its
         // own colour overrides, so rebuild the style every pass.
         style = buildStyle()
         if (preview != null) { renderPreview(); return }
-        val sig = "${curSkin()}|${isDark()}|$expanded|${AppSettings.language.value.code}"
+        val sig = "${currentVersion().name}|${curSkin()}|${isDark()}|$expanded|${AppSettings.language.value.code}"
         // A fresh appearance (nothing on screen yet), or an explicit expand into the "Sound" sheet,
         // earns the slide-in entrance; a plain re-show from a repeated key press keeps the panel put.
         val entering = root == null || forceEntrance
@@ -1311,6 +1326,7 @@ class OverlayController(
         if (isLegacy9()) R.drawable.ic_stream_media_off_9 else R.drawable.ic_stream_media_off
 
     private fun makeWindowContainer(): ViewGroup = when {
+        currentVersion() == OverlayVersion.VOLT -> FrameLayout(context)
         isRichPanel() && expanded -> sheetContainer()
         isRichPanel() -> collapsedColumn()
         else -> genericContainer()
@@ -1328,6 +1344,10 @@ class OverlayController(
      */
     private fun makeParams(): WindowManager.LayoutParams {
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+        // The VOLT fracture layer must never intercept taps or gestures meant for the app underneath.
+        if (currentVersion() == OverlayVersion.VOLT) {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
         // Android 7–8 docks flush to the very top, drawing *over* the status bar (clock / battery)
         // like the real panel; NO_LIMITS lets the window extend into that region.
         //
@@ -1511,6 +1531,13 @@ class OverlayController(
      * translation) so they coexist cleanly with the slide-in entrance, which animates translation.
      */
     private fun panelPlacement(): FrameLayout.LayoutParams {
+        if (currentVersion() == OverlayVersion.VOLT) {
+            return FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.TOP or Gravity.START,
+            )
+        }
         val lp = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -1575,12 +1602,32 @@ class OverlayController(
         // and the collapsed panels (which show none) then correctly leave it stopped.
         stopAppSync()
         when {
-            currentVersion() == OverlayVersion.VOLT -> populateVoltCollapsed(container as LinearLayout)
+            currentVersion() == OverlayVersion.VOLT -> populateVoltCrack(container as FrameLayout)
             isRichPanel() && expanded && isAndroid15Sheet() -> populateAndroid15Sheet(container as LinearLayout)
             isRichPanel() && expanded -> populate911Expanded(container as LinearLayout)
             isRichPanel() -> populate911Collapsed(container as LinearLayout)
             else -> populateGeneric(container as FrameLayout)
         }
+    }
+
+    /**
+     * VOLT is a transparent, full-display surface. It deliberately has no slider or background:
+     * volume is represented by the amount of glass fracture drawn over the app beneath it.
+     */
+    private fun populateVoltCrack(container: FrameLayout) {
+        val crackView = container.getChildAt(0) as? VoltCrackView ?: run {
+            container.removeAllViews()
+            VoltCrackView(context).also {
+                container.addView(
+                    it,
+                    FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                    ),
+                )
+            }
+        }
+        crackView.updateLevel(streamLevel(keyStream()))
     }
 
     // ── generic renderer (Material You, Android 7–8) ──────────────────────────────────────────────
