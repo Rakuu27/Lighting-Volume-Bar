@@ -12,7 +12,6 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -135,7 +134,7 @@ internal class VoltCrackView(context: Context) : View(context) {
     private fun buildFractures(w: Float, h: Float): List<Fracture> {
         val random = Random(0x564f4c54)
         val centre = PointF(w * 0.485f, h * 0.515f)
-        val diagonal = kotlin.math.hypot(w, h)
+        val diagonal = kotlin.math.hypot(w.toDouble(), h.toDouble()).toFloat()
         val minSide = min(w, h)
         val result = ArrayList<Fracture>()
 
