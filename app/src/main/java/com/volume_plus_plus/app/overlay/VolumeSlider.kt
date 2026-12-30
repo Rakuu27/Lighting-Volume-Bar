@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RectF
@@ -20,6 +21,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import androidx.core.content.ContextCompat
 import com.volume_plus_plus.app.R
 import com.volume_plus_plus.app.i18n.Localization
@@ -123,6 +125,30 @@ class VolumeSlider(
     private val capsule = render == SliderRender.CAPSULE
     private val pillLabel = render == SliderRender.PILL_LABEL
     private val lightning = render == SliderRender.LIGHTNING
+    private var lightningPhase = 0f
+    private var lightningAnimatorCreated = false
+    private val lightningAnimator by lazy {
+        lightningAnimatorCreated = true
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1450L
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            addUpdateListener {
+                lightningPhase = it.animatedValue as Float
+                invalidate()
+            }
+        }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (lightning && !lightningAnimator.isStarted) lightningAnimator.start()
+    }
+
+    override fun onDetachedFromWindow() {
+        if (lightningAnimatorCreated) lightningAnimator.cancel()
+        super.onDetachedFromWindow()
+    }
 
     /** 0 = idle (fully rounded fill) … 1 = dragging (fill's leading edge squared off). Animated. */
     private var dragProgress = 0f
@@ -391,10 +417,10 @@ class VolumeSlider(
         val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = cyan
             style = Paint.Style.STROKE
-            strokeWidth = dp(5.2f)
+            strokeWidth = dp(4.7f + 1.0f * lightningPhase)
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
-            setShadowLayer(dp(9f), 0f, 0f, cyan)
+            setShadowLayer(dp(7f + 5f * lightningPhase), 0f, 0f, cyan)
         }
         val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FF8CEBFF")
@@ -416,6 +442,23 @@ class VolumeSlider(
         canvas.drawPath(branchB, glowPaint)
         canvas.drawPath(branchC, glowPaint)
         canvas.drawPath(bolt, corePaint)
+        // A small white-hot spark travels along the main trace. The animator only runs while
+        // this slider is attached, and the clip keeps it inside the currently illuminated region.
+        val sparkPosition = FloatArray(2)
+        val measure = PathMeasure(bolt, false)
+        if (measure.getPosTan(measure.length * lightningPhase, sparkPosition, null) &&
+            sparkPosition[1] >= 300f * (1f - level)
+        ) {
+            val sparkGlow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = cyan
+                setShadowLayer(dp(7f), 0f, 0f, cyan)
+            }
+            val sparkCore = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+            }
+            canvas.drawCircle(sparkPosition[0], sparkPosition[1], 3.6f, sparkGlow)
+            canvas.drawCircle(sparkPosition[0], sparkPosition[1], 1.25f, sparkCore)
+        }
         canvas.restore()
         canvas.restore()
     }
