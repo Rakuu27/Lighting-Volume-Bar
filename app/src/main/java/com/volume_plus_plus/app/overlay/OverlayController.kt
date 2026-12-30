@@ -4071,11 +4071,20 @@ class OverlayController(
         system && !updated
     }.getOrDefault(true)
 
-    private fun overlayType(): Int =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+    private fun overlayType(): Int {
+        // VOLT is raised by the enabled accessibility service. Using its trusted overlay type lets
+        // this fully opaque, FLAG_NOT_TOUCHABLE glass layer pass touches through without Android 12+
+        // treating it as an untrusted application-overlay occluder.
+        if (currentVersion() == OverlayVersion.VOLT &&
+            context is android.accessibilityservice.AccessibilityService
+        ) {
+            return WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else
             @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+    }
 
     private companion object {
         const val AUTO_HIDE_MS = 4000L
