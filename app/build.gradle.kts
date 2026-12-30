@@ -23,6 +23,10 @@ android {
     }
 
     buildTypes {
+        // Install the debug VOLT build beside any existing Volume++ app, without replacing its data.
+        debug {
+            applicationIdSuffix = ".volt"
+        }
         release {
             optimization {
                 enable = false
