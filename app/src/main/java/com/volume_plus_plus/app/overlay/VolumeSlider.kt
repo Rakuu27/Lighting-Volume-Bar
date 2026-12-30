@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -396,7 +397,7 @@ class VolumeSlider(
             setShadowLayer(dp(9f), 0f, 0f, cyan)
         }
         val corePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFF8CEBFF.toInt()
+            color = Color.parseColor("#FF8CEBFF")
             style = Paint.Style.STROKE
             strokeWidth = dp(1.65f)
             strokeCap = Paint.Cap.ROUND
